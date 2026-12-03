@@ -19,7 +19,22 @@ Given that the feature has to be built between Dec 3 and Dec 10, the same week a
 - **Exposure:** 0.4 × 2 = 0.8 days
 
 ## RMMM
-To be filled
+
+### HL-1
+- **Owner:** Hyejoo Lee
+- **Response Word:** Avoid
+- **Mitigation:** We build the profile page as one static page that reads the username from the URL, instead of a dynamic /u/[slug] route, and run npm run build before opening a PR.
+- **Monitoring:** CI 'npm run build' fails on a PR that adds the profile page.
+- **Management:** If it still fails by Dec 8, we move Public user pages to Out of scope through change control.
+- **Status:** Open
+
+### HL-2
+- **Owner:** Hyejoo Lee
+- **Response Word:** Mitigate
+- **Mitigation:** We split the feature into small issues with one owner each and share progress in Discord every two days.
+- **Monitoring:** A part of the feature still has no PR by Dec 7.
+- **Management:** If that happens, the teammate with the least work left takes it over.
+- **Status:** Watching
 
 ## AI Disclosure
 I used Claude to draft example CTC sentences and sizes. I reviewed and edited them myself.

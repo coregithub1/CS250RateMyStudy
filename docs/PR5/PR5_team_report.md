@@ -41,3 +41,4 @@ TO be completed
 
 ## Build Plan
 - **Joshua:** My part of the feature I will be building is having usernames show for every individual review.
+- **Hyejoo:** My part of the feature I will be building is the public profile page that shows a user's reviews.
