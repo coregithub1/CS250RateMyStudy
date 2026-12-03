@@ -37,8 +37,9 @@ JG-2 | Business | 0.3 | 3 | 0.3 days
 Any request that is not in our In scope list, including the Out of scope items, is a change request and is opened as a GitHub issue. The person who makes the request estimates its cost in days in the issue. The team decides in Discord, writes the decision in the issue, and only accepts it if it can be finished before Dec 10 without delaying In scope work. If it is accepted, we update the scope lists, add the issue to the board with one owner, and add any new risks to the risk register.
 
 ## Board Snapshots
-TO be completed
+![Board Screenshot](/docs/PR5/board_ss.png)
 
 ## Build Plan
+- **Adam Mohamed**: I will be doing the register/log in functionality by dec 10th.
 - **Joshua:** My part of the feature I will be building is having usernames show for every individual review.
 - **Hyejoo:** My part of the feature I will be building is the public profile page that shows a user's reviews.
