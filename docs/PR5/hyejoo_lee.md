@@ -21,17 +21,19 @@ Given that the feature has to be built between Dec 3 and Dec 10, the same week a
 ## RMMM
 
 ### HL-1
-- **Response:** Avoid
-- **Mitigation:** Build the profile page as one static page that reads the username from the URL (for example /u/?name=...) and loads that user's reviews from Supabase in the browser, instead of a dynamic /u/[slug] route. Run npm run build locally before opening the pull request.
-- **Monitoring:** CI 'npm run build' fails on a pull request that adds the profile page.
-- **Management:** If the page still cannot build by Dec 8, we move Public user pages to Out of scope through our change control process and demo sign up, log in, and usernames instead.
+- **Owner:** Hyejoo Lee
+- **Response Word:** Avoid
+- **Mitigation:** We build the profile page as one static page that reads the username from the URL, instead of a dynamic /u/[slug] route, and run npm run build before opening a PR.
+- **Monitoring:** CI 'npm run build' fails on a PR that adds the profile page.
+- **Management:** If it still fails by Dec 8, we move Public user pages to Out of scope through change control.
 - **Status:** Open
 
 ### HL-2
-- **Response:** Mitigate
-- **Mitigation:** Split the feature into small GitHub issues with one owner each, open pull requests early, and post a short progress update in Discord every two days.
-- **Monitoring:** A part of the feature still has no pull request by Dec 7.
-- **Management:** On Dec 7, the teammate with the least remaining work takes over the missing part. If it still cannot be finished, we remove it through change control and demo the parts that work.
+- **Owner:** Hyejoo Lee
+- **Response Word:** Mitigate
+- **Mitigation:** We split the feature into small issues with one owner each and share progress in Discord every two days.
+- **Monitoring:** A part of the feature still has no PR by Dec 7.
+- **Management:** If that happens, the teammate with the least work left takes it over.
 - **Status:** Watching
 
 ## AI Disclosure
