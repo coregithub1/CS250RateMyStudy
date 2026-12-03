@@ -23,3 +23,12 @@ Given that reviews cannot be updated or deleted, there is concern that a user wi
 - **Exposure:** 0.3 * 1 = 0.3 days
 
 ## RMMM
+
+Above the cutoff:
+JG-1, Owner: Joshua Groh
+
+Response Word: Mitigate
+Mitigation: For now, we implement the user feature as planned.
+Monitoring: We test comment limits at every step of the user feature implementation, checking to see if it has broken or not.
+Management: If limits do break, we will implement a new fix that is geared towards limits with authenticated users.
+Status: Watching
