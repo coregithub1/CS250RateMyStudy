@@ -26,12 +26,15 @@
 - Editable user page
 - Custom profile pictures
 - Making other study spots
+- Update/Delete reviews
 
 ## Risks
-To be completed
+Risk | Category | P | Impact | Exposure 
+JG-1 | Technical | 0.5 | 2 | 0.5 days
+JG-2 | Business | 0.3 | 3 | 0.3 days
 
 ## Change Control
-To be completed
+TO be completed
 
 ## Board Snapshots
 TO be completed
