@@ -40,4 +40,4 @@ Any request that is not in our In scope list, including the Out of scope items, 
 TO be completed
 
 ## Build Plan
-TO be completed
+- **Joshua:** My part of the feature I will be building is having usernames show for every individual review.
