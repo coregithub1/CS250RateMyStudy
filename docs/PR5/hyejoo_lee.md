@@ -1,14 +1,25 @@
 # Hyejoo Lee
 
-## Risks
+## Individual Risks
 
-| Risk (CTC) | Category | P | Impact | Cost (days) | Exposure |
-|---|---|---|---|---|---|
-| Given that the inherited Next.js app is built as a static export for GitHub Pages and CI runs 'npm run build' on every pull request, then there is concern that the new '/u/[slug] profile page' will fail to build. | Technical | 0.9 | 2 | 2 | 1.8 |
-| Given that the inherited 'reviews' table only has row level security policies for reading and inserting reviews, with no policy for updating or deleting them, then there is concern that the new edit and delete review features will silently do nothing. | Technical | 0.8 | 2 | 2 | 1.6 |
+### Risk CTC HL-1
+Given that the inherited Next.js app is built as a static export for GitHub Pages and CI runs 'npm run build' on every pull request, then there is concern that the new '/u/[slug]' profile page will fail to build.
+- **Category:** Technical
+- **Probability:** 0.9 (90%)
+- **Impact:** 2 — Critical
+- **Cost:** 2 days
+- **Exposure:** 0.9 × 2 = 1.8 days
+
+### Risk CTC HL-2
+Given that the feature has to be built between Dec 3 and Dec 10, the same week as finals and our final presentation, and each part of the feature has only one owner, then there is concern that if one owner falls behind, their part will be missing and the demo on Dec 10 will not work end to end.
+- **Category:** Project
+- **Probability:** 0.4 (40%)
+- **Impact:** 2 — Critical
+- **Cost:** 2 days
+- **Exposure:** 0.4 × 2 = 0.8 days
 
 ## RMMM
-(To be filled after owners are assigned)
+To be filled
 
 ## AI Disclosure
-I used Claude to draft example CTC centences and sizes. I reviewed and edited them myself.
+I used Claude to draft example CTC sentences and sizes. I reviewed and edited them myself.
