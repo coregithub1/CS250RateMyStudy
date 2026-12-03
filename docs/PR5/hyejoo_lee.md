@@ -37,4 +37,4 @@ Given that the feature has to be built between Dec 3 and Dec 10, the same week a
 - **Status:** Watching
 
 ## AI Disclosure
-I used Claude to draft example CTC sentences and sizes. I reviewed and edited them myself.
+I used Claude to draft example CTC sentences and sizes, the RMMM plans, and a draft of the Change Control section in the team report. I reviewed and edited them myself.
