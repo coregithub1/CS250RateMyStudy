@@ -20,6 +20,7 @@ export default function StudySpotPage() {
   const [saving, setSaving] = useState(false);
   const [imageFailed, setImageFailed] = useState(false);
   const [reviewCount, setReviewCount] = useState(0);
+  const [name, setName] = useState('');
 
   async function loadSpot() {
     setLoading(true);
@@ -131,6 +132,11 @@ export default function StudySpotPage() {
 
             <form onSubmit={submitReview}>
               <fieldset disabled={saving || reviewLimitReached}>
+
+                {/* Form fields for name, rating, and comment */}
+                <label htmlFor="name">Your name</label>
+                  <input type="text" id="name" value={name} onChange={event => setName(event.target.value)} required />
+            
                 <label htmlFor="rating">Your rating</label>
                   <select id="rating" value={rating} onChange={event => setRating(event.target.value)} required>
                     <option value="">Select a rating</option>
@@ -155,7 +161,14 @@ export default function StudySpotPage() {
             <h2 id="reviews-title">Student reviews <span className="count">({reviews.length})</span></h2>
             {reviews.length === 0 ? <p>No reviews yet. Be the first to share your experience.</p> : <ul className="reviews">
               {reviews.map(review => <li key={review.id}>
-                <div className="review-meta"><strong>{review.rating} / 5</strong><time dateTime={review.created_at}>{new Date(review.created_at).toLocaleDateString()}</time></div>
+                <div className="review-meta">
+                  <strong>
+                    {review.rating} / 5
+                  </strong>
+                  <time dateTime={review.created_at}>
+                    {new Date(review.created_at).toLocaleDateString()}
+                  </time>
+                </div>
                 <p>{review.comment}</p>
               </li>)}
             </ul>}
