@@ -8,4 +8,4 @@ describe("Mock a broken supabase", () => {
     const { getSupabase } = await import("../lib/supabase");
     expect (() => getSupabase()).toThrow();
   })
-})
+}) 

@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from 'react';
 import { getSupabase } from '../lib/supabase';
+import NavBar from '../components/Navbar';
+import { UserType } from '../types';
 
 const SPOT_ID = 'love-library';
 const basePath = process.env.NEXT_PUBLIC_BASE_PATH || '';
@@ -20,8 +22,8 @@ export default function StudySpotPage() {
   const [saving, setSaving] = useState(false);
   const [imageFailed, setImageFailed] = useState(false);
   const [reviewCount, setReviewCount] = useState(0);
-  const [name, setName] = useState('');
-
+  // For ref, all we care about is the id and the username
+  const [user, setUser] = useState<UserType | null>(null);
   async function loadSpot() {
     setLoading(true);
     setLoadError('');
@@ -42,7 +44,28 @@ export default function StudySpotPage() {
       setLoading(false);
     }
   }
+  useEffect(() => {
+    async function fetchUser() {
+      const supabase = getSupabase();
+      const { data, error } = await supabase.auth.getUser();
+      if (!data || error) {
+        return;
+      }
+      const { data: profile, error: profileError } = await supabase.from("profiles")
+        .select("user_id, username")
+        .eq("user_id", data.user.id)
+        .single()
+      if (profileError) {
+        return alert("Something went wrong getting your profile.")
+      }
+      return setUser({
+        user_id: profile.user_id,
+        username: profile.username
+      })
+    }
 
+    fetchUser();
+  }, []);
   useEffect(() => { loadSpot(); }, []);
 
   useEffect(() => {
@@ -59,8 +82,8 @@ export default function StudySpotPage() {
     // The amount of white space UTFs
     const regex = /[\u3164\u200B\u200C\u200D\u2060]/g
     const text = comment
-    .replace(regex, '')
-    .trim();
+      .replace(regex, '')
+      .trim();
     if (!Number.isInteger(score) || score < 1 || score > 5 || !text || text.length > 1000) {
       setSubmitError('Choose a rating and write a comment of 1–1,000 characters.');
       return;
@@ -69,7 +92,7 @@ export default function StudySpotPage() {
     if (reviewCount >= MAX_REVIEWS_PER_USER) {
       setSubmitError(`You can only submit ${MAX_REVIEWS_PER_USER} reviews for this study spot.`);
       return;
-    } 
+    }
 
     setSaving(true);
     try {
@@ -107,7 +130,7 @@ export default function StudySpotPage() {
   const reviewLimitReached = reviewCount >= MAX_REVIEWS_PER_USER;
 
   return <>
-    <header><div className="header-inner"><strong>RateMy<span>Study</span></strong><span>SDSU</span></div></header>
+    <NavBar user={user} />
     <main>
       <p className="eyebrow">STUDY SPOT</p>
       <h1>{spot?.name || 'Love Library'}</h1>
@@ -138,16 +161,16 @@ export default function StudySpotPage() {
                   <input type="text" id="name" value={name} onChange={event => setName(event.target.value)} required />
             
                 <label htmlFor="rating">Your rating</label>
-                  <select id="rating" value={rating} onChange={event => setRating(event.target.value)} required>
-                    <option value="">Select a rating</option>
-                    {[1,2,3,4,5].map(value => <option key={value} value={value}>{value} / 5{value === 1 ? ' — Poor' : value === 5 ? ' — Excellent' : ''}</option>)}
-                  </select>
+                <select id="rating" value={rating} onChange={event => setRating(event.target.value)} required>
+                  <option value="">Select a rating</option>
+                  {[1, 2, 3, 4, 5].map(value => <option key={value} value={value}>{value} / 5{value === 1 ? ' — Poor' : value === 5 ? ' — Excellent' : ''}</option>)}
+                </select>
                 <label htmlFor="comment">Your comment</label>
                 <textarea id="comment" value={comment} onChange={event => setComment(event.target.value)} required maxLength={1000} rows={5} placeholder="What should other students know?" aria-describedby="comment-help" />
                 <p id="comment-help" className="hint">{comment.length}/1,000 characters · Reviews are public.</p>
-                
+
                 {/* Button disabled if saving or review limit reached */}
-                <button type="submit" disabled={saving || reviewLimitReached}>
+                <button className = "px-3 py-1 rounded-md bg-red-700 text-white cursor-pointer hover:opacity-80 duration-200" type="submit" disabled={saving || reviewLimitReached}>
                   {reviewLimitReached ? 'Review limit reached' : saving ? 'Saving…' : 'Submit review'}
                 </button>
 

@@ -35,6 +35,9 @@ async function mockSupabase(page, { failInsert = false, failLoad = false } = {})
       expect(url.searchParams.get('spot_id')).toBe('eq.love-library');
       return route.fulfill({ json: saved });
     }
+    if (url.pathname === "/auth/v1/user"){
+      return route.fulfill({status: 200})
+    }
     throw new Error(`Unexpected API request: ${request.method()} ${url.pathname}`);
   });
   return saved;

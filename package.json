@@ -22,14 +22,22 @@
   "homepage": "https://github.com/coregithub1/CS250RateMyStudy#readme",
   "devDependencies": {
     "@playwright/test": "^1.58.0",
-    "supabase": "^2.117.0"
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "supabase": "^2.117.0",
+    "typescript": "^7.0.2"
   },
   "private": true,
   "dependencies": {
     "@supabase/supabase-js": "^2.0.0",
+    "@tailwindcss/postcss": "^4.3.5",
     "next": "16.3.6",
+    "postcss": "^8.5.34",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
+    "tailwindcss": "^4.3.5",
+    "unique-username-generator": "^1.5.1",
     "vitest": "^5.1.1"
   }
 }
