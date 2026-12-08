@@ -155,11 +155,6 @@ export default function StudySpotPage() {
 
             <form onSubmit={submitReview}>
               <fieldset disabled={saving || reviewLimitReached}>
-
-                {/* Form fields for name, rating, and comment */}
-                <label htmlFor="name">Your name</label>
-                  <input type="text" id="name" value={name} onChange={event => setName(event.target.value)} required />
-            
                 <label htmlFor="rating">Your rating</label>
                 <select id="rating" value={rating} onChange={event => setRating(event.target.value)} required>
                   <option value="">Select a rating</option>
