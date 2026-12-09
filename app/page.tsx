@@ -47,7 +47,7 @@ export default function StudySpotPage() {
       }
 
       const usernameMap = new Map(profileData.map(profile => [profile.user_id, profile.username]));
-      const reviewsWithUsernames = reviewData.map(review => ({...review,profiles: {username: usernameMap.get(review.user_id) || 'Unknown',},}));
+      const reviewsWithUsernames = reviewData.map(review => ({...review,profiles: {username: usernameMap.get(review.user_id) || 'Anonymous User',},}));
 
       setSpot(spotResult.data);
       setReviews(reviewsWithUsernames);
@@ -69,14 +69,18 @@ export default function StudySpotPage() {
       const { data: profile, error: profileError } = await supabase.from("profiles")
         .select("user_id, username")
         .eq("user_id", data.user.id)
-        .single()
+        .maybeSingle()
+
       if (profileError) {
         return alert("Something went wrong getting your profile.")
       }
+      if(profile){
       return setUser({
         user_id: profile.user_id,
         username: profile.username
       })
+    }
+    return;
     }
 
     fetchUser();
@@ -121,8 +125,11 @@ export default function StudySpotPage() {
         spot_id: SPOT_ID, user_id: user.id, rating: score, comment: text,
       }).select('id,user_id,rating,comment,created_at').single();
       if (error) throw new Error('We could not confirm your review was saved. Refresh to check before trying again.');
-
-      const reviewWithUsername = {...data,profiles: {username: user.id,},};
+      const {data: p, error: e} = await db.from("profiles")
+      .select("username")
+      .eq("user_id", user.id)
+      .maybeSingle();
+      const reviewWithUsername = {...data, profiles: {username: p?.username ?? "Anonymous User",},};
 
       setReviews(previous => [reviewWithUsername, ...previous]);
       setRating('');
@@ -192,7 +199,7 @@ export default function StudySpotPage() {
             {reviews.length === 0 ? <p>No reviews yet. Be the first to share your experience.</p> : <ul className="reviews">
               {reviews.map(review => <li key={review.id}>
                 <div className="review-meta">
-                  <Link href={`/profile/${review.profiles.username}`} className="username">@{encodeURIComponent(review.profiles.username)}</Link>
+                  <Link href={`/profile/${review.profiles.username}`} className="username">@{(review.profiles.username)}</Link>
                   <strong>
                     {review.rating} / 5
                   </strong>
