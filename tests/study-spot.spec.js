@@ -23,7 +23,7 @@ async function mockSupabase(page, { failInsert = false, failLoad = false } = {})
       return route.fulfill({ json: { id: 'love-library', name: 'Love Library', image_url: '/test-photo.svg', image_alt: 'Exterior of Love Library at San Diego State University' } });
     }
     if (url.pathname === '/rest/v1/reviews') {
-      expect(url.searchParams.get('select')).not.toContain('user_id');
+      expect(url.searchParams.get('select')).toContain('user_id');
       if (request.method() === 'POST') {
         if (failInsert) return route.fulfill({ status: 403, json: { message: 'Denied' } });
         const body = request.postDataJSON();

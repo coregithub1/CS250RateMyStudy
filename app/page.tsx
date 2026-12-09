@@ -4,11 +4,11 @@ import { useEffect, useState } from 'react';
 import { getSupabase } from '../lib/supabase';
 import NavBar from '../components/Navbar';
 import { UserType } from '../types';
+import Link from 'next/link';
 
 const SPOT_ID = 'love-library';
 const basePath = process.env.NEXT_PUBLIC_BASE_PATH || '';
-const MAX_REVIEWS_PER_USER = 2;
-const REVIEW_COUNT_KEY = `reviewCount-${SPOT_ID}`;
+const MAX_REVIEWS_PER_USER = 10;
 
 export default function StudySpotPage() {
   const [spot, setSpot] = useState(null);
@@ -21,7 +21,6 @@ export default function StudySpotPage() {
   const [comment, setComment] = useState('');
   const [saving, setSaving] = useState(false);
   const [imageFailed, setImageFailed] = useState(false);
-  const [reviewCount, setReviewCount] = useState(0);
   // For ref, all we care about is the id and the username
   const [user, setUser] = useState<UserType | null>(null);
   async function loadSpot() {
@@ -32,11 +31,26 @@ export default function StudySpotPage() {
       if (!db) throw new Error('Setup needed: add the Supabase URL and publishable key to .env.local. See README.md.');
       const [spotResult, reviewResult] = await Promise.all([
         db.from('study_spots').select('id,name,image_url,image_alt').eq('id', SPOT_ID).single(),
-        db.from('reviews').select('id,rating,comment,created_at').eq('spot_id', SPOT_ID).order('created_at', { ascending: false }),
+        db.from('reviews').select('id,user_id,rating,comment,created_at').eq('spot_id', SPOT_ID).order('created_at', { ascending: false }),
       ]);
       if (spotResult.error || reviewResult.error) throw new Error('We could not load this study spot. Check your connection and try again.');
+
+      const reviewData = reviewResult.data || [];
+      const userIds = [...new Set(reviewData.map(review => review.user_id).filter(Boolean))];
+
+      let profileData = [];
+
+      if (userIds.length > 0) {
+        const { data: profiles, error: profileError } = await db.from('profiles').select('user_id,username').in('user_id', userIds);
+        if (profileError) throw new Error('We could not load the profiles for the reviews. Check your connection and try again.');
+        profileData = profiles || [];
+      }
+
+      const usernameMap = new Map(profileData.map(profile => [profile.user_id, profile.username]));
+      const reviewsWithUsernames = reviewData.map(review => ({...review,profiles: {username: usernameMap.get(review.user_id) || 'Unknown',},}));
+
       setSpot(spotResult.data);
-      setReviews(reviewResult.data);
+      setReviews(reviewsWithUsernames);
       setImageFailed(false);
     } catch (error) {
       setLoadError(error.message);
@@ -49,6 +63,7 @@ export default function StudySpotPage() {
       const supabase = getSupabase();
       const { data, error } = await supabase.auth.getUser();
       if (!data || error) {
+        setUser(null);
         return;
       }
       const { data: profile, error: profileError } = await supabase.from("profiles")
@@ -67,11 +82,6 @@ export default function StudySpotPage() {
     fetchUser();
   }, []);
   useEffect(() => { loadSpot(); }, []);
-
-  useEffect(() => {
-    const storedCount = Number(localStorage.getItem(REVIEW_COUNT_KEY)) || 0;
-    setReviewCount(storedCount);
-  }, []);
 
   async function submitReview(event) {
     event.preventDefault();
@@ -109,12 +119,12 @@ export default function StudySpotPage() {
       }
       const { data, error } = await db.from('reviews').insert({
         spot_id: SPOT_ID, user_id: user.id, rating: score, comment: text,
-      }).select('id,rating,comment,created_at').single();
+      }).select('id,user_id,rating,comment,created_at').single();
       if (error) throw new Error('We could not confirm your review was saved. Refresh to check before trying again.');
-      setReviews(previous => [data, ...previous]);
-      const newCount = reviewCount + 1;
-      setReviewCount(newCount);
-      localStorage.setItem(REVIEW_COUNT_KEY, String(newCount));
+
+      const reviewWithUsername = {...data,profiles: {username: user.id,},};
+
+      setReviews(previous => [reviewWithUsername, ...previous]);
       setRating('');
       setComment('');
       setSuccess('Your review has been saved.');
@@ -127,7 +137,9 @@ export default function StudySpotPage() {
 
   const imageSrc = spot?.image_url?.startsWith('/') ? `${basePath}${spot.image_url}` : spot?.image_url;
 
-  const reviewLimitReached = reviewCount >= MAX_REVIEWS_PER_USER;
+  const reviewCount = user ? reviews.filter(review => review.user_id === user.user_id).length : 0;
+
+  const reviewLimitReached = user != null && reviewCount >= MAX_REVIEWS_PER_USER;
 
   return <>
     <NavBar user={user} />
@@ -179,7 +191,15 @@ export default function StudySpotPage() {
             <h2 id="reviews-title">Student reviews <span className="count">({reviews.length})</span></h2>
             {reviews.length === 0 ? <p>No reviews yet. Be the first to share your experience.</p> : <ul className="reviews">
               {reviews.map(review => <li key={review.id}>
-                <div className="review-meta"><strong>{review.rating} / 5</strong><time dateTime={review.created_at}>{new Date(review.created_at).toLocaleDateString()}</time></div>
+                <div className="review-meta">
+                  <Link href={`/profile/${review.profiles.username}`} className="username">@{encodeURIComponent(review.profiles.username)}</Link>
+                  <strong>
+                    {review.rating} / 5
+                  </strong>
+                  <time dateTime={review.created_at}>
+                    {new Date(review.created_at).toLocaleDateString()}
+                  </time>
+                </div>
                 <p>{review.comment}</p>
               </li>)}
             </ul>}
