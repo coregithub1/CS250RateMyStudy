@@ -38,6 +38,9 @@ async function mockSupabase(page, { failInsert = false, failLoad = false } = {})
     if (url.pathname === "/auth/v1/user"){
       return route.fulfill({status: 200})
     }
+    if(url.pathname === "/rest/v1/profiles"){
+      return route.fulfill({json:saved});
+    }
     throw new Error(`Unexpected API request: ${request.method()} ${url.pathname}`);
   });
   return saved;
@@ -57,8 +60,8 @@ test('REQ-3: submit a rating/comment and retrieve it after refresh', async ({ pa
   await page.getByLabel('Your rating').selectOption('4');
   await page.getByLabel('Your comment').fill('  A comfortable place to study.  ');
   await page.getByRole('button', { name: 'Submit review' }).click();
-  await expect(page.getByRole('status')).toHaveText('Your review has been saved.');
   expect(saved).toHaveLength(1);
+  await expect(page.getByRole('status')).toHaveText('Your review has been saved.');
   expect(saved[0]).toMatchObject({ rating: 4, comment: 'A comfortable place to study.' });
   await page.reload();
   await expect(page.getByRole('listitem')).toContainText('A comfortable place to study.');

@@ -198,8 +198,8 @@ export default function StudySpotPage() {
             <h2 id="reviews-title">Student reviews <span className="count">({reviews.length})</span></h2>
             {reviews.length === 0 ? <p>No reviews yet. Be the first to share your experience.</p> : <ul className="reviews">
               {reviews.map(review => <li key={review.id}>
-                <div className="review-meta">
-                  <Link href={`/profile/${review.profiles.username}`} className="username">@{(review.profiles.username)}</Link>
+               
+                <div className="flex items-center justify-between w-full">
                   <strong>
                     {review.rating} / 5
                   </strong>
@@ -207,6 +207,9 @@ export default function StudySpotPage() {
                     {new Date(review.created_at).toLocaleDateString()}
                   </time>
                 </div>
+                <p className = "font-bold">
+                <Link href={`/profile/${review.profiles.username}`} className="username">@{(review.profiles.username)}</Link>
+                </p>
                 <p>{review.comment}</p>
               </li>)}
             </ul>}
