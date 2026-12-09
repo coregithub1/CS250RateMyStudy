@@ -60,7 +60,8 @@ test('REQ-3: submit a rating/comment and retrieve it after refresh', async ({ pa
   await page.getByLabel('Your rating').selectOption('4');
   await page.getByLabel('Your comment').fill('  A comfortable place to study.  ');
   await page.getByRole('button', { name: 'Submit review' }).click();
-  expect(saved).toHaveLength(1);
+  // we use a database call right after saving, so expect must poll repeadly to check since it might timeout before its done
+  expect.poll(() => saved.length).toBe(1);
   await expect(page.getByRole('status')).toHaveText('Your review has been saved.');
   expect(saved[0]).toMatchObject({ rating: 4, comment: 'A comfortable place to study.' });
   await page.reload();
