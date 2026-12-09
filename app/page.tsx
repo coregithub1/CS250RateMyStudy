@@ -8,8 +8,7 @@ import Link from 'next/link';
 
 const SPOT_ID = 'love-library';
 const basePath = process.env.NEXT_PUBLIC_BASE_PATH || '';
-const MAX_REVIEWS_PER_USER = 2;
-const REVIEW_COUNT_KEY = `reviewCount-${SPOT_ID}`;
+const MAX_REVIEWS_PER_USER = 10;
 
 export default function StudySpotPage() {
   const [spot, setSpot] = useState(null);
@@ -22,7 +21,6 @@ export default function StudySpotPage() {
   const [comment, setComment] = useState('');
   const [saving, setSaving] = useState(false);
   const [imageFailed, setImageFailed] = useState(false);
-  const [reviewCount, setReviewCount] = useState(0);
   // For ref, all we care about is the id and the username
   const [user, setUser] = useState<UserType | null>(null);
   async function loadSpot() {
@@ -85,11 +83,6 @@ export default function StudySpotPage() {
   }, []);
   useEffect(() => { loadSpot(); }, []);
 
-  useEffect(() => {
-    const storedCount = Number(localStorage.getItem(REVIEW_COUNT_KEY)) || 0;
-    setReviewCount(storedCount);
-  }, []);
-
   async function submitReview(event) {
     event.preventDefault();
     if (saving) return;
@@ -129,17 +122,9 @@ export default function StudySpotPage() {
       }).select('id,user_id,rating,comment,created_at').single();
       if (error) throw new Error('We could not confirm your review was saved. Refresh to check before trying again.');
 
-      const reviewWithUsername = {
-        ...data,
-        profiles: {
-          username: user.id, // Default to user ID if username is not available
-        },
-      };
+      const reviewWithUsername = {...data,profiles: {username: user.id,},};
 
       setReviews(previous => [reviewWithUsername, ...previous]);
-      const newCount = reviewCount + 1;
-      setReviewCount(newCount);
-      localStorage.setItem(REVIEW_COUNT_KEY, String(newCount));
       setRating('');
       setComment('');
       setSuccess('Your review has been saved.');
@@ -152,7 +137,9 @@ export default function StudySpotPage() {
 
   const imageSrc = spot?.image_url?.startsWith('/') ? `${basePath}${spot.image_url}` : spot?.image_url;
 
-  const reviewLimitReached = reviewCount >= MAX_REVIEWS_PER_USER;
+  const reviewCount = user ? reviews.filter(review => review.user_id === user.user_id).length : 0;
+
+  const reviewLimitReached = user != null && reviewCount >= MAX_REVIEWS_PER_USER;
 
   return <>
     <NavBar user={user} />
