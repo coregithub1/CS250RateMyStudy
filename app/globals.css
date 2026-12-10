@@ -34,3 +34,50 @@ time { color: #625e59; }
 .success { color: #24643b; }
 footer { text-align: center; color: #625e59; font-size: 13px; padding: 24px; }
 @media (max-width: 650px) { .columns { grid-template-columns: 1fr; } figure img { height: 240px; } main { margin-top: 28px; } .panel { padding: 20px; } }
+
+.profile-page {
+  max-width: 650px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.profile-header {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  margin-bottom: 20px;
+}
+
+.profile-picture {
+  width: 100px;
+  height: 100px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.profile-header h1 {
+  margin: 0;
+}
+
+.profile-reviews h2 {
+  margin-bottom: 0;
+}
+
+.profile-review p {
+  margin-bottom: 0;
+}
+
+.rating-number {
+  color: #a6192e;
+  font-weight: bold;
+  font-size: 16px;
+  margin-bottom: 6px;
+}
+
+@media (max-width: 650px) {
+  .profile-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
