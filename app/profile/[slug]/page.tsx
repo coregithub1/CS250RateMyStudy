@@ -1,29 +1,62 @@
+'use client';
+
 import Image from "next/image";
+import { useEffect, useState } from 'react';
+import { useParams } from 'next/navigation';
+import { getSupabase } from '../../../lib/supabase';
 
-const fakeReviews = [
-  {
-    rating: 5,
-    comment:
-      "This study spot is quiet, comfortable, and perfect for getting work done.",
-  },
-  {
-    rating: 4,
-    comment:
-      "Good environment, but it can get a little busy in the afternoon.",
-  },
-  {
-    rating: 5,
-    comment:
-      "I really liked the atmosphere and would definitely come back.",
-  },
-];
 
-export default function ProfilePage({
-  params,
-}: {
-  params: { slug: string };
-}) {
-  const username = decodeURIComponent(params.slug);
+
+export default function ProfilePage() {
+  const params = useParams();
+  const username = decodeURIComponent(params.slug as string);
+
+  const [reviews, setReviews] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const [notFound, setNotFound] = useState(false);
+
+  useEffect(() => {
+    async function loadProfile() {
+      setLoading(true);
+      setError('');
+      setNotFound(false);
+      try {
+        const db = getSupabase();
+
+        // (A) username → user_id
+        const { data: profile, error: profileError } = await db
+          .from('profiles')
+          .select('user_id,username')
+          .eq('username', username)
+          .maybeSingle();
+        if (profileError) throw new Error('We could not load this profile. Please try again.');
+        if (!profile) {
+          setNotFound(true);
+          return;
+        }
+
+        // (B) user_id → reviews
+        const { data: reviewData, error: reviewError } = await db
+          .from('reviews')
+          .select('id,rating,comment,created_at')
+          .eq('user_id', profile.user_id)
+          .order('created_at', { ascending: false });
+        if (reviewError) throw new Error('We could not load the reviews. Please try again.');
+
+        setReviews(reviewData || []);
+      } catch (err) {
+        setError(err.message);
+      } finally {
+        setLoading(false);
+      }
+    }
+    loadProfile();
+  }, [username]);
+
+  if (loading) return <main className="profile-page"><p role="status">Loading profile…</p></main>;
+  if (error) return <main className="profile-page"><p role="alert">{error}</p></main>;
+  if (notFound) return <main className="profile-page"><p>User @{username} was not found.</p></main>;
 
   return (
     <main className="profile-page">
@@ -38,7 +71,7 @@ export default function ProfilePage({
 
         <div>
           <h1>@{username}</h1>
-          <p className="count">{fakeReviews.length} reviews posted</p>
+          <p className="count">{reviews.length} reviews posted</p>
         </div>
       </section>
 
@@ -46,17 +79,21 @@ export default function ProfilePage({
         <p className="eyebrow">REVIEWS</p>
         <h2>Reviews by @{username}</h2>
 
-        <ul className="reviews">
-          {fakeReviews.map((review, index) => (
-            <li key={index} className="profile-review">
-              <div className="rating-number">
-                Rating: {review.rating}/5
-              </div>
+        {reviews.length === 0 ? (
+          <p>No reviews yet.</p>
+        ) : (
+          <ul className="reviews">
+            {reviews.map((review) => (
+              <li key={review.id} className="profile-review">
+                <div className="rating-number">
+                  Rating: {review.rating}/5
+                </div>
 
-              <p>{review.comment}</p>
-            </li>
-          ))}
-        </ul>
+                <p>{review.comment}</p>
+              </li>
+            ))}
+          </ul>
+        )}
       </section>
     </main>
   );
