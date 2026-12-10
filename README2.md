@@ -35,6 +35,8 @@ Search, rankings, and availability are planned for later sprints.
 NEXT_PUBLIC_SUPABASE_URL=<>
 NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=<>
 
+## How to use the new feature
+Sign up with an email and password, and you will always be able to log in whenever you want. You can get your own profile with your reviews saved and get your username shown on the review of the study spot!
 - To get access to the variables contact adam: github is adaammmo
 
 ## Run Locally
