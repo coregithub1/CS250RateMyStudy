@@ -39,11 +39,10 @@ export default function ProfilePage() {
         // (B) user_id → reviews
         const { data: reviewData, error: reviewError } = await db
           .from('reviews')
-          .select('id,rating,comment,created_at')
+          .select('id,rating,comment,created_at, study_spots(name)')
           .eq('user_id', profile.user_id)
           .order('created_at', { ascending: false });
         if (reviewError) throw new Error('We could not load the reviews. Please try again.');
-
         setReviews(reviewData || []);
       } catch (err) {
         setError(err.message);
@@ -85,6 +84,9 @@ export default function ProfilePage() {
           <ul className="reviews">
             {reviews.map((review) => (
               <li key={review.id} className="profile-review">
+              <h3 className = "text-xl font-bold">
+                {review.study_spots.name}
+                </h3>
                 <div className="rating-number">
                   Rating: {review.rating}/5
                 </div>
